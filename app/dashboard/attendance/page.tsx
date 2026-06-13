@@ -44,26 +44,24 @@ export default function AttendancePage() {
         setLoading(true);
         const teacherId = user.uid;
 
-        // Aaj ki date format: "YYYY-MM-DD" jaisa aapke dashboard engine mein hai
+        // Aaj ki date format: "YYYY-MM-DD"
         const todayDateStr = new Date().toISOString().split('T')[0];
 
         // Root sub-collection ka reference
         const classesRef = collection(db, "teachers", teacherId, "classes");
         
-        // LIVE ATTENDANCE FETCH ENGINE (EXACT DASHBOARD ENGINE LOGIC)
+        // LIVE ATTENDANCE FETCH ENGINE
         unsubscribeClasses = onSnapshot(classesRef, async (snapshot) => {
           let studentsCount = 0;
           let globalPresent = 0;
           let globalAbsent = 0;
 
-          // Har class ke andar deep sub-collection asynchronous calls listen karne ke liye promises map
           const classesDataPromises = snapshot.docs.map(async (docItem) => {
             const classData = docItem.data();
             const classId = docItem.id;
 
             studentsCount += Number(classData.students) || 0;
 
-            // Target path query: teachers/{uid}/classes/{classId}/attendance where date === today
             const attendanceCollectionRef = collection(db, "teachers", teacherId, "classes", classId, "attendance");
             const attendanceQuery = query(attendanceCollectionRef, where("date", "==", todayDateStr));
             
@@ -95,13 +93,11 @@ export default function AttendancePage() {
             };
           });
 
-          // Saare parallel promises resolve hone ka wait karein
           const resolvedClasses = await Promise.all(classesDataPromises);
 
           setClasses(resolvedClasses);
           setTotalStudents(studentsCount);
 
-          // Real-time globally logs percentage calculation
           const totalLogsCount = globalPresent + globalAbsent;
           const calculatedPercentage = totalLogsCount === 0 
             ? 0 
@@ -115,7 +111,6 @@ export default function AttendancePage() {
         });
 
       } else {
-        // Agar user logged in nahi hai
         setClasses([]);
         setTotalStudents(0);
         setAttendancePercentage(0);
@@ -213,8 +208,8 @@ export default function AttendancePage() {
         </div>
       )}
 
-      {/* MAIN */}
-      <div className="flex-1 pb-20 w-full">
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 pb-32 lg:pb-20 w-full">
         {/* HEADER */}
         <div className="relative overflow-hidden bg-gradient-to-br from-[#312e81] via-[#2563eb] to-[#06b6d4] rounded-b-[40px] md:rounded-b-[55px] px-4 md:px-10 pt-7 pb-16 shadow-[0_20px_80px_rgba(59,130,246,0.35)]">
           <div className="absolute top-[-120px] right-[-100px] w-[260px] md:w-[380px] h-[260px] md:h-[380px] rounded-full bg-white/10 blur-3xl" />
@@ -318,6 +313,32 @@ export default function AttendancePage() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* MOBILE BOTTOM NAVIGATION BAR (As seen in image_ed7d7d.png) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-40 px-2 py-2">
+        <div className="flex justify-around items-center">
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Home size={22} />
+            <span className="text-xs font-medium">Home</span>
+          </Link>
+          <Link href="/dashboard/class" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Users size={22} />
+            <span className="text-xs font-medium">Classes</span>
+          </Link>
+          <Link href="/dashboard/attendance" className="flex flex-col items-center gap-1 p-2 text-indigo-600 font-bold transition-colors">
+            <ClipboardCheck size={22} className="text-indigo-600" />
+            <span className="text-xs">Attendance</span>
+          </Link>
+          <Link href="/dashboard/fees" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Wallet size={22} />
+            <span className="text-xs font-medium">Fees</span>
+          </Link>
+          <Link href="/dashboard/settings" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Settings size={22} />
+            <span className="text-xs font-medium">Settings</span>
+          </Link>
         </div>
       </div>
     </div>

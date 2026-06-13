@@ -163,7 +163,7 @@ export default function ClassesPage() {
       </div>
 
       {/* MAIN CONTENT */}
-      <div className="flex-1 pb-20 sm:pb-32 relative z-10">
+      <div className="flex-1 pb-32 sm:pb-32 relative z-10">
         {/* HEADER */}
         <div className="relative overflow-hidden bg-gradient-to-r from-[#4f46e5] via-[#3b82f6] to-[#06b6d4] rounded-b-[35px] sm:rounded-b-[50px] px-4 sm:px-5 md:px-10 pt-5 sm:pt-7 pb-10 sm:pb-14 shadow-[0_20px_80px_rgba(59,130,246,0.35)]">
           <div className="flex items-center justify-between gap-3 relative z-10">
@@ -262,6 +262,32 @@ export default function ClassesPage() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-40 px-2 py-2">
+        <div className="flex justify-around items-center">
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Home size={22} />
+            <span className="text-xs font-medium">Home</span>
+          </Link>
+          <Link href="/dashboard/class" className="flex flex-col items-center gap-1 p-2 text-indigo-600 font-bold transition-colors">
+            <Users size={22} className="text-indigo-600" />
+            <span className="text-xs">Classes</span>
+          </Link>
+          <Link href="/dashboard/attendance" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <ClipboardCheck size={22} />
+            <span className="text-xs font-medium">Attendance</span>
+          </Link>
+          <Link href="/dashboard/fees" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Wallet size={22} />
+            <span className="text-xs font-medium">Fees</span>
+          </Link>
+          <Link href="/dashboard/settings" className="flex flex-col items-center gap-1 p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+            <Settings size={22} />
+            <span className="text-xs font-medium">Settings</span>
+          </Link>
         </div>
       </div>
     </div>

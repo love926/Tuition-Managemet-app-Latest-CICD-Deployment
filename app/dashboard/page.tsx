@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation"; // Hook to detect current route
 
 import {
   Home,
@@ -45,6 +46,7 @@ import {
 import { db } from "@/lib/firebase";
 
 export default function DashboardPage() {
+  const pathname = usePathname(); // Get current page path
   const [classes, setClasses] = useState<any[]>([]);
   const [className, setClassName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -105,7 +107,7 @@ export default function DashboardPage() {
 
       await addDoc(personalClassesRef, {
         name: className.trim(),
-        students: 0, // ✨ Fixed: Ab naye classes zero (0) students se start honge!
+        students: 0, 
         present: 0,
         absent: 0,
         teacherId: user.uid,
@@ -197,24 +199,19 @@ export default function DashboardPage() {
         setLoading(true);
         const personalClassesRef = collection(db, "teachers", user.uid, "classes");
 
-        // Format today's date to match your database format: "YYYY-MM-DD"
         const todayDateStr = new Date().toISOString().split('T')[0];
 
-        // 1. Listen to real-time changes inside the teacher's classes root sub-collection
         unsubscribeClasses = onSnapshot(personalClassesRef, async (querySnapshot) => {
           let studentsCount = 0;
           let globalPresent = 0;
           let globalAbsent = 0;
-          const temporaryClassesList: any[] = [];
 
-          // Create an array of tasks to look deep into the nested attendance lists asynchronously
           const classesDataPromises = querySnapshot.docs.map(async (docItem) => {
             const classData = docItem.data();
             const classId = docItem.id;
 
             studentsCount += Number(classData.students) || 0;
 
-            // Target path query: teachers/{uid}/classes/{classId}/attendance where date === today
             const attendanceCollectionRef = collection(db, "teachers", user.uid, "classes", classId, "attendance");
             const attendanceQuery = query(attendanceCollectionRef, where("date", "==", todayDateStr));
             
@@ -245,13 +242,11 @@ export default function DashboardPage() {
             };
           });
 
-          // Wait for all sub-collections to complete reading
           const resolvedClasses = await Promise.all(classesDataPromises);
 
           setClasses(resolvedClasses);
           setTotalStudents(studentsCount);
 
-          // Calculate overall real-time attendance percentage across all classes
           const totalLogsCount = globalPresent + globalAbsent;
           const calculatedPercentage = totalLogsCount === 0 
             ? 0 
@@ -323,7 +318,11 @@ export default function DashboardPage() {
             <Link
               href="/dashboard"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-bold text-xs shadow-sm"
+              className={`flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs shadow-sm transition-all ${
+                pathname === "/dashboard"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
               <div className="flex items-center gap-3">
                 <Home size={16} />
@@ -335,37 +334,65 @@ export default function DashboardPage() {
             <Link
               href="/dashboard/class"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 text-xs font-medium hover:bg-gray-100 transition-colors"
+              className={`flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs transition-all ${
+                pathname === "/dashboard/class"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <BookOpen size={16} />
-              Classes
+              <div className="flex items-center gap-3">
+                <BookOpen size={16} />
+                Classes
+              </div>
+              <ChevronRight size={12} />
             </Link>
 
             <Link
               href="/dashboard/attendance"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 text-xs font-medium hover:bg-gray-100 transition-colors"
+              className={`flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs transition-all ${
+                pathname === "/dashboard/attendance"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <ClipboardCheck size={16} />
-              Attendance
+              <div className="flex items-center gap-3">
+                <ClipboardCheck size={16} />
+                Attendance
+              </div>
+              <ChevronRight size={12} />
             </Link>
 
             <Link
               href="/dashboard/fees"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 text-xs font-medium hover:bg-gray-100 transition-colors"
+              className={`flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs transition-all ${
+                pathname === "/dashboard/fees"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <Wallet size={16} />
-              Fees
+              <div className="flex items-center gap-3">
+                <Wallet size={16} />
+                Fees
+              </div>
+              <ChevronRight size={12} />
             </Link>
 
             <Link
               href="/dashboard/settings"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 text-xs font-medium hover:bg-gray-100 transition-colors"
+              className={`flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs transition-all ${
+                pathname === "/dashboard/settings"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <Settings size={16} />
-              Settings
+              <div className="flex items-center gap-3">
+                <Settings size={16} />
+                Settings
+              </div>
+              <ChevronRight size={12} />
             </Link>
           </div>
         </div>
@@ -405,7 +432,11 @@ export default function DashboardPage() {
           <div className="space-y-4">
             <Link
               href="/dashboard"
-              className="flex items-center justify-between px-5 py-4 rounded-[24px] bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-bold shadow-md transform hover:translate-x-1 transition-transform"
+              className={`flex items-center justify-between px-5 py-4 rounded-[24px] font-bold shadow-md transform hover:translate-x-1 transition-all ${
+                pathname === "/dashboard"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-gray-600 hover:bg-gray-100 shadow-none"
+              }`}
             >
               <div className="flex items-center gap-4">
                 <Home size={22} />
@@ -416,34 +447,62 @@ export default function DashboardPage() {
 
             <Link
               href="/dashboard/class"
-              className="flex items-center gap-4 px-5 py-4 rounded-[24px] text-gray-600 font-semibold hover:bg-gray-100 transition-all hover:translate-x-1"
+              className={`flex items-center justify-between px-5 py-4 rounded-[24px] font-semibold transform hover:translate-x-1 transition-all ${
+                pathname === "/dashboard/class"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <BookOpen size={22} />
-              Classes
+              <div className="flex items-center gap-4">
+                <BookOpen size={22} />
+                Classes
+              </div>
+              <ChevronRight size={18} />
             </Link>
 
             <Link
               href="/dashboard/attendance"
-              className="flex items-center gap-4 px-5 py-4 rounded-[24px] text-gray-600 font-semibold hover:bg-gray-100 transition-all hover:translate-x-1"
+              className={`flex items-center justify-between px-5 py-4 rounded-[24px] font-semibold transform hover:translate-x-1 transition-all ${
+                pathname === "/dashboard/attendance"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <ClipboardCheck size={22} />
-              Attendance
+              <div className="flex items-center gap-4">
+                <ClipboardCheck size={22} />
+                Attendance
+              </div>
+              <ChevronRight size={18} />
             </Link>
 
             <Link
               href="/dashboard/fees"
-              className="flex items-center gap-4 px-5 py-4 rounded-[24px] text-gray-600 font-semibold hover:bg-gray-100 transition-all hover:translate-x-1"
+              className={`flex items-center justify-between px-5 py-4 rounded-[24px] font-semibold transform hover:translate-x-1 transition-all ${
+                pathname === "/dashboard/fees"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <Wallet size={22} />
-              Fees
+              <div className="flex items-center gap-4">
+                <Wallet size={22} />
+                Fees
+              </div>
+              <ChevronRight size={18} />
             </Link>
 
             <Link
               href="/dashboard/settings"
-              className="flex items-center gap-4 px-5 py-4 rounded-[24px] text-gray-600 font-semibold hover:bg-gray-100 transition-all hover:translate-x-1"
+              className={`flex items-center justify-between px-5 py-4 rounded-[24px] font-semibold transform hover:translate-x-1 transition-all ${
+                pathname === "/dashboard/settings"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
-              <Settings size={22} />
-              Settings
+              <div className="flex items-center gap-4">
+                <Settings size={22} />
+                Settings
+              </div>
+              <ChevronRight size={18} />
             </Link>
           </div>
         </div>
@@ -627,7 +686,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 4. POPUP MODAL FOR ADDING CLASS WITH SLICK TRANSITIONS */}
+      {/* 4. POPUP MODAL FOR ADDING CLASS */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div 
@@ -754,27 +813,29 @@ export default function DashboardPage() {
             onClick={() => setDeleteModal({ isOpen: false, classId: "", className: "" })}
             className="absolute inset-0 bg-rose-950/20 backdrop-blur-xs transition-opacity duration-300"
           />
-          
-          <div className="bg-white rounded-[28px] md:rounded-[32px] w-full max-w-sm p-6 md:p-8 shadow-3xl relative z-10 border border-rose-50 text-center animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm shadow-rose-100 animate-bounce">
-              <AlertTriangle size={32} />
+          <div className="bg-white rounded-[28px] md:rounded-[32px] w-full max-w-md p-6 md:p-8 shadow-2xl relative z-10 border border-gray-100 transform scale-100 transition-all">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600">
+                <AlertTriangle size={24} />
+              </div>
+              <div>
+                <h3 className="text-xl font-black text-gray-800">Delete Class</h3>
+                <p className="text-sm text-gray-500">This action cannot be undone</p>
+              </div>
             </div>
-
-            <h3 className="text-xl font-black text-gray-800">Delete Classroom?</h3>
-            <p className="text-gray-500 text-xs mt-2 leading-relaxed px-2">
-              Are you sure you want to permanently remove <strong className="text-rose-600 font-black">"{deleteModal.className}"</strong>? This action cannot be undone and will purge all sub-collection history.
+            <p className="text-gray-600 text-sm mb-6">
+              Are you sure you want to delete <strong className="text-gray-900">"{deleteModal.className}"</strong>? All attendance logs inside this module will be permanently wiped out from Firestore nodes.
             </p>
-
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3">
               <button
                 onClick={() => setDeleteModal({ isOpen: false, classId: "", className: "" })}
-                className="flex-1 bg-gray-100 text-gray-600 py-3.5 rounded-xl font-black text-xs hover:bg-gray-200 transition-colors active:scale-95"
+                className="flex-1 bg-gray-100 text-gray-600 py-4 rounded-2xl font-black text-sm hover:bg-gray-200 active:scale-95 transition-all"
               >
-                No, Keep It
+                Go Back
               </button>
               <button
                 onClick={handleConfirmDelete}
-                className="flex-1 bg-rose-600 text-white py-3.5 rounded-xl font-black text-xs hover:bg-rose-700 transition-colors shadow-lg shadow-rose-100 active:scale-95"
+                className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-black text-sm shadow-lg shadow-rose-100 hover:bg-rose-700 active:scale-95 transition-all"
               >
                 Yes, Delete
               </button>
@@ -782,23 +843,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-
-      {/* 5. FLOATING SNACKBAR TOAST NOTIFICATIONS */}
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
-          <div className={`
-            px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 border backdrop-blur-md font-black text-xs md:text-sm tracking-wide
-            ${toast.type === "success" 
-              ? "bg-white/90 text-emerald-800 border-emerald-100 shadow-emerald-100/40" 
-              : "bg-white/90 text-rose-700 border-rose-100 shadow-rose-100/40"
-            }
-          `}>
-            <div className={`w-2 h-2 rounded-full ${toast.type === "success" ? "bg-emerald-500 animate-ping" : "bg-rose-500 animate-ping"}`} />
-            {toast.message}
-          </div>
-        </div>
-      )}
-
+      
     </div>
   );
 }

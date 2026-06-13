@@ -27,7 +27,7 @@ import {
   X,
   GraduationCap,
   ChevronRight,
-  AlertTriangle // Modal icon ke liye import kiya hai
+  AlertTriangle 
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -126,7 +126,7 @@ export default function SettingsPage() {
 
   // ACTUAL FIREBASE SAVE FUNCTION
   const handleConfirmSave = async () => {
-    setShowConfirmModal(false); // Modal close karein
+    setShowConfirmModal(false); 
     try {
       setLoading(true);
       await setDoc(doc(db, "settings", "school"), {
@@ -158,7 +158,7 @@ export default function SettingsPage() {
   const dashboardRoute = "/dashboard";
   const classesRoute = "/dashboard/class";     
   const attendanceRoute = "/dashboard/attendance"; 
-  const feesRoute = "/dashboard/fees";             
+  const feesRoute = "/dashboard/fees";              
   const settingsRoute = "/dashboard/settings";
 
   return (
@@ -171,30 +171,30 @@ export default function SettingsPage() {
             
             {/* Warning Circle Icon */}
             <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mb-5 border border-red-100">
-              <AlertTriangle size={32} className="text-red-500" />
+              <AlertTriangle size={32} className="text-[#e11d48]" />
             </div>
 
             {/* Modal Heading */}
-            <h3 className="text-xl font-black text-slate-800 tracking-tight">
+            <h3 className="text-xl font-bold text-slate-900 tracking-tight">
               Save Changes?
             </h3>
 
             {/* Modal Description */}
             <p className="text-xs text-gray-500 font-medium leading-relaxed mt-3 px-2">
-              Are you sure you want to update <span className="text-red-500 font-extrabold">"{schoolName || "School Settings"}"</span>? This action will overwrite existing configuration data.
+              Are you sure you want to update <span className="text-[#e11d48] font-extrabold">"{schoolName || "School Settings"}"</span>? This action will overwrite existing configuration data.
             </p>
 
             {/* Action Buttons */}
             <div className="flex items-center gap-3 w-full mt-7">
               <button
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-slate-700 font-extrabold py-3.5 px-4 rounded-xl text-xs transition-colors active:scale-95"
+                className="flex-1 bg-gray-100 hover:bg-gray-200 text-slate-700 font-bold py-3.5 px-4 rounded-2xl text-xs transition-colors active:scale-95"
               >
                 No, Keep It
               </button>
               <button
                 onClick={handleConfirmSave}
-                className="flex-1 bg-[#e11d48] hover:bg-red-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs shadow-lg shadow-red-500/20 transition-colors active:scale-95"
+                className="flex-1 bg-[#e11d48] hover:bg-red-700 text-white font-bold py-3.5 px-4 rounded-2xl text-xs shadow-lg shadow-red-500/20 transition-colors active:scale-95"
               >
                 Yes, Save
               </button>
@@ -587,17 +587,17 @@ export default function SettingsPage() {
 // TOGGLE COMPONENT
 function ToggleItem({ title, value, onChange }: any) {
   return (
-    <div className="flex items-center justify-between gap-4 bg-gray-100 rounded-2xl px-4 md:px-5 py-4.5">
+    <div className="flex items-center justify-between gap-4 bg-gray-100 rounded-2xl px-4 md:px-5 py-4">
       <h3 className="font-extrabold text-slate-800 text-sm md:text-[16px] break-words">{title}</h3>
       <button
         onClick={() => onChange(!value)}
-        className={`relative min-w-[64px] w-16 h-9 rounded-full transition-all ${
-          value ? "bg-green-500" : "bg-gray-300"
+        className={`relative min-w-[56px] w-14 h-8 rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${
+          value ? "bg-[#e11d48]" : "bg-gray-300"
         }`}
       >
         <div
-          className={`absolute top-1 w-7 h-7 bg-white rounded-full transition-all shadow-sm ${
-            value ? "left-8" : "left-1"
+          className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform duration-200 ease-in-out shadow-sm ${
+            value ? "transform translate-x-7" : "transform translate-x-1"
           }`}
         />
       </button>
